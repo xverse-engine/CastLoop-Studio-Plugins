@@ -1,6 +1,6 @@
 # CastLoop Studio for Antigravity
 
-插件版本 **1.1.0**，与同环境 Codex／Claude 插件共用版本号，仅连接正式环境：`https://studio.castloop.ai/mcp`。
+插件版本 **1.1.1**，与同环境 Codex／Claude 插件共用版本号，仅连接正式环境：`https://studio.castloop.ai/mcp`。
 
 ## 安装与连接
 
