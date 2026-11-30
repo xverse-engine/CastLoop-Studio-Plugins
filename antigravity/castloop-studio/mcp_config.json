@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "castloop-studio": {
+    "mcp": {
       "url": "https://studio.castloop.ai/mcp"
     }
   }

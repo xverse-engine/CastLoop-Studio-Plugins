@@ -36,7 +36,11 @@ class AntigravityPluginsTest(unittest.TestCase):
                 if name.endswith('-sit')
                 else 'https://studio.castloop.ai/mcp'
             )
-            self.assertEqual(config, {'mcpServers': {name: {'url': expected_url}}})
+            self.assertEqual(config, {'mcpServers': {'mcp': {'url': expected_url}}})
+            # Antigravity formats plugin MCP tool names as mcp_<plugin>_<serverKey>_<tool>
+            # and rejects names longer than 64 characters.
+            prefix_len = len(f'mcp_{name}_mcp_')
+            self.assertLessEqual(prefix_len + len('generate_character_images'), 64)
 
             skill = files[prefix / 'skills/studio-creation/SKILL.md'].decode('utf-8')
             self.assertIn('Antigravity', skill)

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "castloop-studio-sit": {
+    "mcp": {
       "url": "https://castloop-sit.xverse.cn/mcp"
     }
   }

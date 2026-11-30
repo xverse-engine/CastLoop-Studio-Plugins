@@ -10,6 +10,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Antigravity namespaces plugin MCP tools as mcp_<pluginName>_<serverKey>_<toolName>
+# with a 64-character limit. Keep the plugin-local server key short so long tool names
+# (such as generate_character_images, 25 chars) are never dropped.
+MCP_SERVER_KEY = 'mcp'
 ENVIRONMENTS = {
     'castloop-studio': ('https://studio.castloop.ai/mcp', 'PRD', '正式'),
     'castloop-studio-sit': ('https://castloop-sit.xverse.cn/mcp', 'SIT', '测试'),
@@ -71,7 +75,7 @@ def generated_files(root=ROOT):
         })
         files[prefix / 'mcp_config.json'] = json_bytes({
             'mcpServers': {
-                name: {'url': url},
+                MCP_SERVER_KEY: {'url': url},
             },
         })
         files[prefix / 'assets/icon.png'] = (source / 'assets/icon.png').read_bytes()
