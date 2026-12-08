@@ -1,5 +1,9 @@
 # Changelog
 
+## SIT 0.1.26 · 2026-12-08
+
+- 新增宣发视频规划和验收指引。连接已部署配套能力的 SIT 后，按实时工具列表使用 `planPromoVideo`。
+
 ## 正式 1.1.1 / SIT 0.1.25 · 2026-11-30
 
 - 同步发布 Antigravity 原生插件包（正式与 SIT），并将插件内 `mcp_config.json` 的 MCP server key 缩短为 `mcp`，修复 Antigravity 拼接工具全名超过 64 字符导致部分生图与上传工具被丢弃的问题。

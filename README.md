@@ -17,11 +17,11 @@ Agent plugins and MCP connection configurations for CastLoop Studio.
 | 插件 | 环境 | 版本 | 能力 |
 | --- | --- | --- | --- |
 | [CastLoop Studio](plugins/castloop-studio/README.md) | 正式环境 | 1.1.1 | 支持 H5 小游戏创作、入库、跨故事复用和节点应用 |
-| [CastLoop Studio SIT](plugins/castloop-studio-sit/README.md) | 测试环境 | 0.1.25 | 新增 H5 小游戏创作技能；素材上传优先本地直传，以实时工具为准 |
+| [CastLoop Studio SIT](plugins/castloop-studio-sit/README.md) | 测试环境 | 0.1.26 | 新增宣发视频规划指引；可用操作以实时工具为准 |
 
 正式作品选择 **CastLoop Studio**；测试作品选择 **CastLoop Studio SIT**。两者连接不同环境，需要对应环境的账号和作品权限。
 
-同一环境的 Codex、Claude 与 Antigravity 插件共用版本号：正式 **1.1.1**，SIT **0.1.25**。版本以 `plugins/<插件名>/.codex-plugin/plugin.json` 为来源，Claude 与 Antigravity 生成脚本自动同步清单、README 与 ZIP 文件名。以后同环境插件改动统一升版并重新生成，正式与 SIT 仍独立发版。ChatGPT 走连接器，无独立插件包版本。
+同一环境的 Codex、Claude 与 Antigravity 插件共用版本号：正式 **1.1.1**，SIT **0.1.26**。版本以 `plugins/<插件名>/.codex-plugin/plugin.json` 为来源，Claude 与 Antigravity 生成脚本自动同步清单、README 与 ZIP 文件名。以后同环境插件改动统一升版并重新生成，正式与 SIT 仍独立发版。ChatGPT 走连接器，无独立插件包版本。
 
 ## 在 Codex 中安装
 

@@ -1,6 +1,6 @@
 # CastLoop Studio SIT for Antigravity
 
-插件版本 **0.1.25**，与同环境 Codex／Claude 插件共用版本号，仅连接测试环境：`https://castloop-sit.xverse.cn/mcp`。
+插件版本 **0.1.26**，与同环境 Codex／Claude 插件共用版本号，仅连接测试环境：`https://castloop-sit.xverse.cn/mcp`。
 
 ## 安装与连接
 
