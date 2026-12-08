@@ -1,6 +1,6 @@
 ---
 name: studio-creation
-description: Use when the user wants to find a saved CastLoop Studio SIT story, read its content or assets, or edit supported characters, locations, items, world settings and outline entries, or generate standalone text, images, speech, music and video through connected MCP tools.
+description: Use when the user wants to find a saved CastLoop Studio SIT story, read its content or assets, or edit supported characters, locations, items, world settings and outline entries, plan promotional videos, or generate standalone text, images, speech, music and video through connected MCP tools.
 ---
 
 # CastLoop Studio SIT story editing
@@ -188,3 +188,9 @@ For composeCharacter, composeLocation, composeItem, composeWorldSetting, createS
 applyStoryAsset requestId is a later server extension, absent from preview.5. Use it only when the live schema exposes it; otherwise report the receipt test as BLOCKED. Replaying an old successful application returns its original receipt without replacing a user's newer image. A deliberate new application needs a new requestId. Canvas node deduplication alone is not durable request identity protection. This operation applies an existing asset and does not generate or incur a new model charge.
 
 For standalone tasks, readMediaTasks exposes canCancel/canRetryGeneration/nextStep and, on backends with automatic canvas application, applied/canvasNodeIds/canRetryApplication. Cancel only pending tasks; a running provider request remains active and may charge. retry_generation requires a confirmed failed task and user authorization for another charge, allowNewCharge=true and a new stable requestId. Query failures alone are not failed generation. When the live backend reports canRetryApplication=true, retry_application saves the existing successful result to canvas without a new generation charge. Verify applied=true and the returned canvasNodeIds. For older tasks/backends that retain URLs or text only, follow their live application options and explicitly requested adoption target.
+
+## Promotional videos
+
+When planPromoVideo appears in the connected tool list, use it for a promotion request about a saved, editable story. Send the story ID, language, operation and the relevant evidence. For a free starting board, choose templateBoard with template (choice, character or twist), name and duration (15 or 30 seconds). For a recast, send timestamped reference frames and available transcript to referenceAnalysis, then pass its findings and the selected lead to storyboard. For highlights, pass verified source candidates and their requested order to fitTimeline. Model-assisted stages incur usage charges.
+
+Show the returned storyboard or edit list to the author. If they request video generation and confirm the settings and cost, use generateMedia with supported inputs and track its original task ID with readMediaTasks. The Studio workflow handles branded highlight export.

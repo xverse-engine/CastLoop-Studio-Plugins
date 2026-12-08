@@ -561,3 +561,7 @@ E01/E02 不收费，默认执行：先重新读取大纲。E01 在末尾新增�
 5. operation_outcome_unknown 必须读回后再决定；不得自动换 ID。线上不注入数据库/网络故障。取消失败不代表退款，accepted 不代表保存。
 
 结果记录后端版本、taskId/故事 ID、真实收费和读回结论；禁止记录令牌、签名链接或用户故事正文。
+
+## Promotional video planning
+
+After deploying the matching SIT server, verify tool discovery with read and write scopes. With an editable test story, request a free 15-second templateBoard, then compare it with Caster for the same template, lead and language. Verify another account cannot plan for the story. With approved model usage, check reference analysis, editable storyboard and highlight cut results. Confirm planning alone creates no media task or story save.
