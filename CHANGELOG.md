@@ -1,5 +1,11 @@
 # Changelog
 
+## 正式 1.2.0 · 2026-12-09
+
+- 配套 Studio 3.47.0，将 Codex、Claude 和 Antigravity 正式包同步至与 SIT 0.1.27 一致的创作指引：
+  - 新增宣发视频规划指引（`planPromoVideo`），覆盖模板起稿、参考片替换主角分镜和高光混剪剪辑单编排。
+  - 统一角色造型写入规则，新增造型统一使用角色状态（`stateOperations`），兼容已有阶段与新式 `appearanceMode: "states"` 角色。
+
 ## SIT 0.1.27 · 2026-12-09
 
 - Codex、Claude 和 Antigravity 的 SIT 创作指引统一使用角色状态新增造型。说明新版服务端可省略新式角色的 `names`，已有阶段继续兼容。

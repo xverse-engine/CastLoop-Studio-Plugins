@@ -1,6 +1,6 @@
 ---
 name: studio-creation
-description: Use when connecting or continuing a CastLoop Studio task in Antigravity. Use when the user wants to find a saved CastLoop Studio story, read its content or assets, or edit supported characters, locations, items, world settings and outline entries, or generate standalone text, images, speech, music and video through connected MCP tools.
+description: Use when connecting or continuing a CastLoop Studio task in Antigravity. Use when the user wants to find a saved CastLoop Studio story, read its content or assets, or edit supported characters, locations, items, world settings and outline entries, plan promotional videos, or generate standalone text, images, speech, music and video through connected MCP tools.
 ---
 
 # CastLoop Studio story editing
@@ -115,7 +115,9 @@ Use `updates` for exact final values and `fields` for generation instructions, n
 
 When the live tool explicitly documents it, exact updates with ttsLanguage=other and no fields create a character without model calls or voice selection. This creates a character with no assigned voice; do not choose other for users who requested a supported speech language merely to avoid a charge. Adding fields still requests text generation. Supply at least one effective change.
 
-Batch phase/state operations use add/update/remove. Only update may include a replacement name; remove omits description. Operations run phases first, then states, then settings, saved together. Preserve protected defaults and the five-phase limit. Independent add/remove tools are also available when exposed; do not apply the same change through both paths. Removed references do not mean cloud assets were deleted. After uncertain creation outcomes, read characters before retrying to avoid duplicates.
+Use `updates.name` to rename the character. Use `stateOperations` to add, rename, edit, or remove an outfit or expression. Never send `addCharacterPhase` or `phaseOperations` with `operation: add`, even if an older server schema still lists them. Use phase updates or removals only when the user explicitly requests maintenance of an existing legacy phase and the live tool supports it. Preserve the protected default slots. Only update may carry a replacement name, and remove omits description. Do not apply the same change through both a batch and an individual tool. Removed references do not mean cloud assets were deleted.
+
+On the updated server, new state-only characters have `appearanceMode: "states"` and may omit `names` in the saved draft. Read the display name from `name` and looks from `states`. The omitted phase resolves to the single default image column. An older server may still return a default `names` entry, and existing multi-column characters keep their legacy `names` and phase references. Do not treat these older records as failed saves or attempt to clear or rebuild their image matrices. Use the live schema and read back after writing. After an uncertain creation, read characters before retrying to avoid duplicates.
 
 A successful save returns `status: saved` and a save receipt. Read the affected character back to confirm, then report only the actual changes and the target story. For collaboration, writes affect the caller's editable draft rather than approving or publishing the main version.
 
@@ -213,3 +215,9 @@ For composeCharacter, composeLocation, composeItem, composeWorldSetting, createS
 applyStoryAsset requestId is a later server extension, absent from preview.5. Use it only when the live schema exposes it; otherwise report the receipt test as BLOCKED. Replaying an old successful application returns its original receipt without replacing a user's newer image. A deliberate new application needs a new requestId. Canvas node deduplication alone is not durable request identity protection. This operation applies an existing asset and does not generate or incur a new model charge.
 
 For standalone tasks, readMediaTasks exposes canCancel/canRetryGeneration/nextStep and, on backends with automatic canvas application, applied/canvasNodeIds/canRetryApplication. Cancel only pending tasks; a running provider request remains active and may charge. retry_generation requires a confirmed failed task and user authorization for another charge, allowNewCharge=true and a new stable requestId. Query failures alone are not failed generation. When the live backend reports canRetryApplication=true, retry_application saves the existing successful result to canvas without a new generation charge. Verify applied=true and the returned canvasNodeIds. For older tasks/backends that retain URLs or text only, follow their live application options and explicitly requested adoption target.
+
+## Promotional videos
+
+When planPromoVideo appears in the connected tool list, use it for a promotion request about a saved, editable story. Send the story ID, language, operation and the relevant evidence. For a free starting board, choose templateBoard with template (choice, character or twist), name and duration (15 or 30 seconds). For a recast, send timestamped reference frames and available transcript to referenceAnalysis, then pass its findings and the selected lead to storyboard. For highlights, pass verified source candidates and their requested order to fitTimeline. Model-assisted stages incur usage charges.
+
+Show the returned storyboard or edit list to the author. If they request video generation and confirm the settings and cost, use generateMedia with supported inputs and track its original task ID with readMediaTasks. The Studio workflow handles branded highlight export.
