@@ -8,3 +8,11 @@ tmp/
 Thumbs.db
 __pycache__/
 *.pyc
+
+# Private SIT acceptance artifacts. Keep the public test guides tracked.
+/docs/mcp-sit-evidence-*.json
+/docs/mcp-sit-flow-baseline-*.json
+/docs/mcp-sit-private-*/
+/docs/mcp-sit-report-*.md
+/docs/mcp-sit-test-media-*/
+/docs/mcp-sit-usability-issues-and-recommendations-*.md
