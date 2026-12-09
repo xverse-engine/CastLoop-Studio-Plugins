@@ -1,5 +1,14 @@
 # CastLoop Studio SIT：Agent 自动验收任务书
 
+## SIT 0.1.27 角色状态验收
+
+先确认 SIT 已部署禁止新增旧阶段、单列角色不写 `names` 的配套服务端。旧镜像只能核验插件指引，角色存档验收记为待部署。以下写入只使用已授权的专用测试故事。
+
+- 精确新建角色，提供 `updates.name` 和 `ttsLanguage: "other"`，省略生成指令以避免付费。用 `readStoryCharacters` 读回 `appearanceMode: "states"`、默认状态及不存在的 `names`。
+- 用 `updates.name` 改名，再用 `stateOperations` 新增一种造型。读回确认角色 ID 不变，改名只修改角色名，新造型在 `states`，`names` 仍省略。
+- 使用授权测试故事中已有多列的角色核对：原有阶段及图片槽位仍可读取，新增造型走状态。验证退役阶段新增入口时仅用可丢弃角色，并确认拒绝后没有写入。
+
+
 SIT 插件 0.1.22 的小游戏创作、资产库试玩、故事复用和发布播放，见[小游戏 SIT 专项验收](mini-game-sit-acceptance.md)。
 
 2026-11-12 插件正式 1.0.2／SIT 0.1.18 同步 Studio 3.34.0 画布应用指引。独立任务仅在实时 readMediaTasks 返回 canRetryApplication=true 时调用 retry_application，补存后核对 applied=true 和 canvasNodeIds；验收报告分别记录目标服务部署版本、生成完成和画布保存结果。以下历史部署标记仍需在所测环境逐项核实。

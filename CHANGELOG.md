@@ -1,5 +1,9 @@
 # Changelog
 
+## SIT 0.1.27 · 2026-12-09
+
+- Codex、Claude 和 Antigravity 的 SIT 创作指引统一使用角色状态新增造型。说明新版服务端可省略新式角色的 `names`，已有阶段继续兼容。
+
 ## SIT 0.1.26 · 2026-12-08
 
 - 新增宣发视频规划和验收指引。连接已部署配套能力的 SIT 后，按实时工具列表使用 `planPromoVideo`。
