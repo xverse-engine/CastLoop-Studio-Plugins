@@ -1,5 +1,9 @@
 # Changelog
 
+## SIT 0.1.29 · 2026-12-12
+
+- 同步 Codex、Claude 和 Antigravity 的 SIT 指引。补充 Video Studio 片段排序、删除与合成结果应用，工程 ZIP 导入导出、明确确认后的版本化草稿替换，以及按行读取已保存的原文。
+
 ## SIT 0.1.28 · 2026-12-11
 
 - 补充 Codex、Claude 和 Antigravity 的 Video Studio 指引，覆盖保存片段、生成和重放、选片和裁剪、转存重试、合成并设为剧情视频。后端部署后通过实时 `video_studio` 工具核验。

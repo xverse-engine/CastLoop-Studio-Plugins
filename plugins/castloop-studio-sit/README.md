@@ -2,23 +2,24 @@
 
 本目录提供 Codex 插件。Claude 聊天、Cowork 与 Claude Code 使用独立的 [Claude SIT 包](../../claude/castloop-studio-sit/README.md)；ChatGPT 通过连接器接入。安装与授权见[客户端指南](../../docs/agent-clients.md)。Codex 与 Claude 使用各自客户端的 OAuth 自动注册，不共享固定 Client ID。
 
-Codex 插件版本 **0.1.28**，连接测试环境。本版补充 Video Studio 片段生成、历史选片、转存重试、合成和设为剧情视频的指引。先确认配套后端已部署、当前读写授权能发现 `video_studio`，再按实时参数执行。
+Codex 插件版本 **0.1.29**，连接测试环境。本版补充 Video Studio 片段排序和删除、合成后应用、项目 ZIP 和保存原文读取指引。先确认配套后端已部署，再按当前授权下的实时工具执行。
 
-角色新增造型使用状态。H5 小游戏创作和项目素材上传继续沿用现有流程。上传本地素材时优先使用后端直传，已有公网链接可直接导入。独立生成结果可自动保存到故事画布并补存成功产物。精确地点／道具／世界观文字、历史图片采用、音色查询及项目 JSON 传输以实时工具为准。
+角色新增造型使用状态。H5 小游戏创作和项目素材上传继续沿用现有流程。上传本地素材时优先使用后端直传，已有公网链接可直接导入。独立生成结果可自动保存到故事画布并补存成功产物。精确地点／道具／世界观文字、历史图片采用、音色查询及项目 JSON／ZIP 传输以实时工具为准。
 
 ## 能力
 
 | 工具 | 用途 |
 | --- | --- |
-| `exportStory` / `prepareStoryImport` / `importStory` | 临时下载链接、凭证直传 JSON 再导入新草稿（默认 20 MiB）；需配套后端部署，不覆盖原作；不含 ZIP |
+| `exportStory` / `prepareStoryImport` / `importStory` | 私有链接传输 JSON 或含 `flow.json` 和嵌入图片的 ZIP，默认导入新草稿。替换未发布草稿时需确认目标、核对版本并提供稳定请求 ID。默认传输上限 20 MiB。 |
 | `createStory` / `copyStory` | 新建空白草稿、复制自己拥有的作品；不确定响应先查询，勿盲重试 |
-| `prepareStoryAssetUpload` / `uploadStoryAsset` / `applyStoryAsset` | 凭证直传本地素材或导入公网 URL 到素材库与画布，并应用已有素材；直传视频上限 200 MiB，Base64 兼容上限 512 KiB |
+| `prepareStoryAssetUpload` / `uploadStoryAsset` / `applyStoryAsset` | 直传本地文件或导入公网 URL。配套后端支持 GIF、UTF-8 TXT、PDF 等格式，TXT 保存为可用的画布文本。视频上限 200 MiB，TXT 上限 20 MiB，Base64 上限 512 KiB。 |
 | `readGenerationTasks` / `manageGenerationTask` | 查询 MCP 任务；图片及独立生成任务按实际状态取消排队、补存成功结果，或在明确授权后重新付费生成 |
 | `listStories` | 列出可操作的故事，或按名称片段搜索；支持分页，同名作品分别返回。需后端部署该工具 |
 | `readStoryCharacters` | 读取已保存故事的角色，支持分页及指定角色 |
 | `composeCharacter` | 统一新建/修改角色：资料生成、音色/TTS 设置与角色状态造型管理（新增造型统一使用 `stateOperations`）；需实时 schema 支持 |
 | `add/removeCharacterState`（及历史阶段维护） | 角色状态独立增删入口，不生图；不再新增阶段 |
 | `readStorySections` / `readStoryGraph` / `readStoryNodes` | 读取故事、资产和剧情 |
+| `readDocument` | 按行读取显式选定故事的已保存原稿或关联全文评审文本，支持续读和源版本校验。用 `readStorySections(section=structureReview)` 查看已保存的标题标记和批注正文。需实时工具支持。 |
 | `patchStoryOutline` | 修改大纲，不直接修改剧情节点 |
 | `composeStoryFlow` | 精确节点/选项/对话编辑；新后端支持单个 AI 剧情子图生成并保存，可能收费，需实时 schema 暴露 generateSubgraphs |
 | `composeLocation` / `composeItem` / `composeWorldSetting` | 创建/修改资产文字资料与世界观，不生图 |
@@ -30,7 +31,7 @@ Codex 插件版本 **0.1.28**，连接测试环境。本版补充 Video Studio �
 | `genAllImages` | 五类图片统一批次，角色仅默认阶段/状态，封面和对话框各一张；可能收费 |
 | `readImageTasks` | 查询已提交图片任务与结果写回状态 |
 | `generateMedia` / `readMediaTasks` | 独立文本、通用图片、语音、纯音乐、文生视频；稳定请求 ID、异步查询，不自动覆盖故事 |
-| `video_studio` | 操作已保存的对白或条件分支片段，支持生成、历史选片、失败转存重试、合成和设为剧情视频。需要配套后端与作品编辑权限，生成前确认费用 |
+| `video_studio` | 操作已保存的对白或条件分支片段，支持生成、历史选片、片段排序和删除、失败转存重试、合成和设为剧情视频。需要配套后端与作品编辑权限，生成前确认费用 |
 | `planPromoVideo` | 宣发视频规划：模板起稿（`templateBoard`）、参考片拆解与主角替换分镜（`referenceAnalysis`/`storyboard`）、高光混剪剪辑单编排（`fitTimeline`）；需实时 schema 支持 |
 
 故事读改仍使用明确的 storyId 和作品编辑权限；可先通过 listStories 将名称解析为 ID，重名时由用户确认。旧后端未提供列表时仍手动指定 ID，未开放新参数时保留基础修改范围。上述新增能力需后端部署，不能仅凭插件版本判断可用。默认 Narrator 受保护；读取线上已保存的可编辑草稿，不包含浏览器未保存内容。生图须明确请求，提交任务不代表结果已保存；轮询后独立读回核对。独立语音合成需新后端 generateMedia；不提供发布能力。
