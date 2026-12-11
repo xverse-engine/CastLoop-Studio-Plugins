@@ -2,7 +2,7 @@
 
 本目录提供 Codex 插件。Claude 聊天、Cowork 与 Claude Code 使用独立的 [Claude SIT 包](../../claude/castloop-studio-sit/README.md)；ChatGPT 通过连接器接入。安装与授权见[客户端指南](../../docs/agent-clients.md)。Codex 与 Claude 使用各自客户端的 OAuth 自动注册，不共享固定 Client ID。
 
-Codex 插件版本 **0.1.29**，连接测试环境。本版补充 Video Studio 片段排序和删除、合成后应用、项目 ZIP 和保存原文读取指引。先确认配套后端已部署，再按当前授权下的实时工具执行。
+Codex 插件版本 **0.1.30**，连接测试环境。本版补充项目音乐库、素材检索、角色参考音频和 Video Studio 运行历史指引。先确认配套后端已部署，再按当前授权下的实时工具执行。
 
 角色新增造型使用状态。H5 小游戏创作和项目素材上传继续沿用现有流程。上传本地素材时优先使用后端直传，已有公网链接可直接导入。独立生成结果可自动保存到故事画布并补存成功产物。精确地点／道具／世界观文字、历史图片采用、音色查询及项目 JSON／ZIP 传输以实时工具为准。
 
@@ -20,6 +20,8 @@ Codex 插件版本 **0.1.29**，连接测试环境。本版补充 Video Studio �
 | `add/removeCharacterState`（及历史阶段维护） | 角色状态独立增删入口，不生图；不再新增阶段 |
 | `readStorySections` / `readStoryGraph` / `readStoryNodes` | 读取故事、资产和剧情 |
 | `readDocument` | 按行读取显式选定故事的已保存原稿或关联全文评审文本，支持续读和源版本校验。用 `readStorySections(section=structureReview)` 查看已保存的标题标记和批注正文。需实时工具支持。 |
+| `readProjectAssets` | 读取项目素材库，按名称、媒体类型、类别、来源和文件夹筛选，支持排序和分页 |
+| `generate_project_music` | 经用户明确授权，生成并登记项目音乐库。查询 `readGenerationTasks` 确认逐首入库结果 |
 | `patchStoryOutline` | 修改大纲，不直接修改剧情节点 |
 | `composeStoryFlow` | 精确节点/选项/对话编辑；新后端支持单个 AI 剧情子图生成并保存，可能收费，需实时 schema 暴露 generateSubgraphs |
 | `composeLocation` / `composeItem` / `composeWorldSetting` | 创建/修改资产文字资料与世界观，不生图 |

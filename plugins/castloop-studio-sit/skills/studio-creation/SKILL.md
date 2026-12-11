@@ -27,6 +27,10 @@ Use `readDocument` with the established `storyId`, `documentId: "manuscript"` an
 
 Use `readStorySections(section=structureReview)` for saved heading marks and annotation notes in the linked script. These anchors use the coordinates of `readDocument(documentId=structure_review)`. Use the section's `sourceHash` to keep the matching text and anchors together, and report unanchored notes without inventing a jump target. Reads make no model calls and use only saved data.
 
+Use `readProjectAssets` for a project member's asset library. Follow the live named, type, source, and folder filters. Continue with `nextOffset` when `hasMore` is true. Use returned stable asset IDs. This search covers project uploads and generated results.
+
+When the live tool exposes the fields, use `composeWorldSetting.updates.title` to rename the current project and `updates.mainCharacterId` to select or clear its protagonist. Use `composeCharacter.updates.voiceReferenceAssetId` to bind an existing project MP3 or WAV to a saved character, or `null` to clear it. Confirm the target and read it back. The upload must be 2–15 seconds and at most 15 MiB. Use `identity` and `otherNames` for the corresponding profile fields.
+
 ## Workspace and task management (only when exposed)
 
 Use createStory for an explicitly requested new empty draft, and copyStory for a new unpublished copy of an owned story. Keep the returned storyId; do not silently switch the established target. When the live schema exposes requestId, supply a stable ID and reuse exact arguments after transport failure. Without requestId there is no replay protection; search listStories before repeating. Copying a collaborator's story is not supported in this batch.
@@ -203,6 +207,12 @@ Use `video_studio` for saved dialogue or conditional-branch clips. It requires `
 4. Once the clip is idle, use `update_clip` with `outputId` to select a historical version. The selection restores its saved settings and prompt and clears old trims. Set the requested `trimStartSeconds` and `trimEndSeconds` for the chosen output before composing. Verify that each selected output is a playable Final in the intended order. If a selected output is unsuitable, the service may pick another completed Final for that clip.
 5. Use `move_clip` on the idle `clipId` with one of `targetIndex` (zero-based), `insertBeforeClipId`, or `insertAfterClipId`. Run `inspect` to verify the new order. Use `delete_clip` only after the author confirms that exact idle clip. Deleting a clip clears its run history and selection without changing an already applied dialogue video.
 6. Use `compose` to combine the saved clips in order. Poll `read_compose` with the returned `task.taskId`. When the author requests setting the result as the dialogue or branch video, use `apply_composition` with the completed `taskId`, or set `autoApply: true` on the poll when the live schema exposes it. Verify `videoUrl` with `inspect`. If the run, selected clips, trims or dialogue video changed while composing, inspect the latest state and report the conflict.
+
+Use `list_runs` with the same dialogue and branch IDs to find a saved run, `read_run` with its exact `runId` to inspect clips, and `list_video_versions` to read saved dialogue video versions. These operations preserve the current run and selection.
+
+## Project music library
+
+Use `generate_project_music` for an explicitly chosen editable project when the author wants new music in that project's library. Confirm the generation cost, then send `allowCharge: true` and a stable `requestId`. Poll `readGenerationTasks` with the task ID and report `libraryStatus` and each track's `registered` flag. Reuse exact inputs after transport failure. If library registration is incomplete, keep the returned track URLs and report the saved and pending results. The existing BGM and canvas remain intact.
 
 
 ## Durable mutation requests (only when exposed by the live schema)
