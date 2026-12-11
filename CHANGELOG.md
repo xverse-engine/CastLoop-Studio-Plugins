@@ -1,5 +1,9 @@
 # Changelog
 
+## SIT 0.1.28 · 2026-12-11
+
+- 补充 Codex、Claude 和 Antigravity 的 Video Studio 指引，覆盖保存片段、生成和重放、选片和裁剪、转存重试、合成并设为剧情视频。后端部署后通过实时 `video_studio` 工具核验。
+
 ## 正式 1.2.0 · 2026-12-09
 
 - 配套 Studio 3.47.0，将 Codex、Claude 和 Antigravity 正式包同步至与 SIT 0.1.27 一致的创作指引：

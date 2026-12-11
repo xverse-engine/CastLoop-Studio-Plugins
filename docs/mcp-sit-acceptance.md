@@ -1,5 +1,14 @@
 # CastLoop Studio SIT：Agent 自动验收任务书
 
+## SIT 0.1.28 Video Studio 验收
+
+记录 SIT 的 Editor 和 Server 部署版本。通过只读和读写两种 OAuth 授权核对实时工具目录。两种授权都调用 `listStories` 做连通性检查。`video_studio` 整个工具需要读写权限，使用读写连接核对 `generate_video` 的覆写字段、`promptLanguage`、`retry_transfer` 和 `apply_composition`。读写目录缺少对应能力时记录为待验证。
+
+1. 使用已授权的专用测试故事，明确保存的段落、对白及条件分支。调用 `inspect` 记录片段、选中输出和对白 `videoUrl`。只做连通性检查时停在这里。
+2. 复用已有的 Final 输出。通过 `update_clip` 切换到历史输出后 `inspect`，确认恢复其设置和提示词，原裁剪已清空。设置新裁剪，再打开 Studio 核对同一片段及其选中结果。
+3. 使用这些已有输出执行合成，轮询 `read_compose` 到成功，再用 `inspect` 确认对白 `videoUrl` 与合成前一致。用户明确授权设为剧情视频后，调用 `apply_composition` 并再次独立读回，确认对白 `videoUrl` 对应合成结果。
+4. 只有已授权生成费用时才提交一个视频小样，核对选中新输出及忙碌期间拒绝切换。同 `requestId` 同参数复用原任务、同 ID 异参拒绝，先用 Server 的本地回归用例验证。转存重试复用自然产生的失败样本，确认 `failureStage: transfer` 后对原输出执行 `retry_transfer` 并核对原任务。没有可用样本时记录未观察到。
+
 ## SIT 0.1.27 角色状态验收
 
 先确认 SIT 已部署禁止新增旧阶段、单列角色不写 `names` 的配套服务端。旧镜像只能核验插件指引，角色存档验收记为待部署。以下写入只使用已授权的专用测试故事。

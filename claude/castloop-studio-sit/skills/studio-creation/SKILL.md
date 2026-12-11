@@ -1,6 +1,6 @@
 ---
 name: studio-creation
-description: Use when connecting or continuing a CastLoop Studio task in Claude. Use when the user wants to find a saved CastLoop Studio SIT story, read its content or assets, or edit supported characters, locations, items, world settings and outline entries, plan promotional videos, or generate standalone text, images, speech, music and video through connected MCP tools.
+description: Use when connecting or continuing a CastLoop Studio task in Claude. Use when the user wants to find or read a saved CastLoop Studio SIT story, edit its supported story data and assets, plan promotional videos, create and compose saved Video Studio clips, or generate standalone text, images, speech, music and video through connected MCP tools.
 ---
 
 # CastLoop Studio SIT story editing
@@ -209,6 +209,16 @@ Poll readMediaTasks with the returned taskIds at a reasonable interval (e.g. 10â
 On a backend that supports automatic canvas application, new generateMedia results are saved as material/text nodes on the requested story canvas. Continue querying after generation succeeds until applied=true, recording canvasNodeIds. If canRetryApplication remains true, manageGenerationTask retry_application saves the existing result without another generation charge. Do not upload the same output again merely to put it on canvas. Keep all returned image/music candidates. Entity-specific tools handle requests to replace a character/location/item/cover/dialogue frame. Standalone speech/music/video do not select themselves as a character voice, story BGM or dialogue video.
 
 Older tasks and backends may only retain result URLs/text. Follow their live description and report that boundary. The existing music service may also record music in its library. When explicitly adopting a result to a supported asset/BGM target, use the existing uploadStoryAsset/applyStoryAsset path and verify that application separately. Respect size/format limits. No publishing, universal cancellation, automatic paid retry or restart takeover is implied.
+
+## Video Studio (only when exposed by the live server)
+
+Use `video_studio` for saved dialogue or conditional-branch clips. It requires `studio:read` and `studio:write` plus edit access to the story. Start with `operation: inspect` and keep the same `storyId`, section `nodeId`, `dialogueId` and optional `branchId` throughout. If the live tool or a requested parameter is missing, report what this connection supports before attempting a write or generation. The tool reads saved content. Ask the author to save any editor changes needed for the request. For standalone canvas media, use the `generateMedia` workflow above.
+
+1. Use `add_clip` or `update_clip` with the intended `clipId` to save clip settings. Inspect again to verify the saved clip. Bind saved project assets, dialogue uploads or canvas media with `assetIds` and mention the intended references with `@` in the prompt. Respect the selected model's reference limits.
+2. Before paid `generate_video`, confirm the clip, parameters and cost with the author. Pass `clipId` and a stable `requestId`. Use the live schema for overrides such as `prompt`, `visualStylePrompt`, `videoModel`, `outputAspectRatio`, `videoResolution`, `durationMode`, `durationSeconds`, `generateAudio`, `draft` and `assetIds`. Match the editor's `zh` or `en` prompt language with `promptLanguage` when needed. Upgrading a saved Draft is a separate generation using its `sourceDraftOutputId` from the same clip. Omit generation overrides for that upgrade.
+3. Keep the returned `outputId` and use `read_video` with the same `clipId` and `outputId`. On an uncertain submission, replay the original arguments with the same `requestId`. If `read_video` reports `failureStage: transfer`, use `retry_transfer` on the same clip and output with a separate, stable transfer `requestId`. This retries the transfer of the existing result. Poll the original `outputId` to confirm recovery.
+4. Once the clip is idle, use `update_clip` with `outputId` to select a historical version. The selection restores its saved settings and prompt and clears old trims. Set the requested `trimStartSeconds` and `trimEndSeconds` for the chosen output before composing. Verify that each selected output is a playable Final in the intended order. If a selected output is unsuitable, the service may pick another completed Final for that clip.
+5. Use `compose` to combine the saved clips in order. Poll `read_compose` with `task.taskId` from the composition response, passed as `taskId`. When the task succeeds and returns a result URL, only use `apply_composition` if the author requested setting it as the dialogue or branch video. Reuse the composition `taskId` and verify `videoUrl` with `inspect`. If the run, selected clips, trims or dialogue video changed while composing, inspect the latest state before trying to apply again.
 
 
 ## Durable mutation requests (only when exposed by the live schema)
