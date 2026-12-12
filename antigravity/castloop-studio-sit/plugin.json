@@ -1,8 +1,8 @@
 {
   "name": "castloop-studio-sit",
   "displayName": "CastLoop Studio SIT",
-  "version": "0.1.30",
-  "description": "Connect to CastLoop Studio SIT to find stories, read saved content and use supported character, asset, world and outline editing tools.",
+  "version": "0.1.31",
+  "description": "Connect to CastLoop Studio SIT to review manuscripts, edit stories and interactions, and work with project assets, media and Video Studio.",
   "author": {
     "name": "CastLoop"
   },

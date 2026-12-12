@@ -1,6 +1,6 @@
 ---
 name: studio-creation
-description: Use when connecting or continuing a CastLoop Studio task in Claude. Use when the user wants to find or read a saved CastLoop Studio SIT story, edit its supported story data and assets, plan promotional videos, create and compose saved Video Studio clips, or generate standalone text, images, speech, music and video through connected MCP tools.
+description: Use when connecting or continuing a CastLoop Studio task in Claude. Use when the user wants to read or edit a CastLoop Studio SIT story, review a manuscript, generate story content, configure interactions, manage project assets, create media on the canvas, work in Video Studio, render a promotion, or check release readiness with the connected MCP tools.
 ---
 
 # CastLoop Studio SIT story editing
@@ -31,6 +31,10 @@ saved online content only; unsaved browser content is not synchronized.
 
 Use the connected CastLoop Studio SIT MCP tools. This plugin operates on the test environment only.
 
+Check the connected tool list and input schemas before choosing a workflow. Each tool below is conditional on its live availability and permission. If an operation is missing, say exactly which step is unavailable, preserve finished work and suggest refreshing the connection when the server has been upgraded. Never use a production account for a SIT test.
+
+Use the saved project for MCP comparisons. Ask the author to save relevant local changes before taking the snapshot. For a write with `expectedRevision`, use the revision from the matching read for that project, target and operation. On conflict, inspect changes and confirm the new plan. Reuse an identical `requestId` and identical arguments for a network retry. Treat an accepted task as pending. Check results and read back affected data before reporting a save. Keep an existing spending authorization within its approved scope. Obtain agreement before any new charge outside it.
+
 ## Project JSON and ZIP import/export (only when exposed)
 
 Story titles support at most 200 Unicode characters on the updated server. On invalid_title, report characters/maxCharacters and ask for a shorter title. A database/schema failure requires a server fix before retrying the import. Keep uploadId and requestId for the same operation.
@@ -51,17 +55,31 @@ Use `readDocument` with the established `storyId`, `documentId: "manuscript"` an
 
 Use `readStorySections(section=structureReview)` for saved heading marks and annotation notes in the linked script. These anchors use the coordinates of `readDocument(documentId=structure_review)`. Use the section's `sourceHash` to keep the matching text and anchors together, and report unanchored notes without inventing a jump target. Reads make no model calls and use only saved data.
 
+For live review use `readManuscriptReview`. Choose `manuscript` for source or `structure_review` for the linked script. Keep the two coordinate systems separate. Use zero-based UTF-16 offsets, `nextStart` for the text window and `nextOffset` for lists. Supply `editManuscriptReview` with the same document, its `expectedRevision`, and exact `start` and `quote` for range operations. Use the returned annotation or revision ID for replies, relocation, resolution and review decisions. Deleting an annotation needs `confirmDelete` and author permission. Linked text changes edit story nodes. Show proposed replacements before applying them and verify affected dialogue labels.
+
+For a requested scene breakdown, read the manuscript and agree on the paid scope before `previewManuscriptStructure`. Send `allowCharge=true`, a stable `requestId`, the manuscript revision as `expectedRevision` and any `maxChunks` cap. Poll `readManuscriptStructure` with the same request and revision. Show scene choices and unresolved routes. Call `applyManuscriptStructure` only after approval with the same IDs, explicit `selections` and `confirmApply=true`. Keep `updateRoutes=false` unless the author wants to change exits.
+
+Use `readSourceDigest` without a task ID for a free extractive overview, `chunkCount` and `sourceHash`. For an approved model summary use `buildSourceDigest` or `refreshSourceDigestForDocument` with this hash, `maxChunks`, `requestId` and `allowCharge=true`. Allow for one synthesis call beyond the chunks. Poll `readSourceDigest` with the task ID. `checkChapterAgainstSource` accepts generated text. `checkSourceConsistency` checks a selected scope. Both can use the same digest task. Qualify keyword-only evidence as a heuristic.
+
 Use `readProjectAssets` for a project member's asset library. Follow the live named, type, source, and folder filters. Continue with `nextOffset` when `hasMore` is true. Use returned stable asset IDs. This search covers project uploads and generated results.
 
 When the live tool exposes the fields, use `composeWorldSetting.updates.title` to rename the current project and `updates.mainCharacterId` to select or clear its protagonist. Use `composeCharacter.updates.voiceReferenceAssetId` to bind an existing project MP3 or WAV to a saved character, or `null` to clear it. Confirm the target and read it back. The upload must be 2–15 seconds and at most 15 MiB. Use `identity` and `otherNames` for the corresponding profile fields.
 
+## Project library and cards
+
+Ask `readProjectAssets` for `includeFolders=true`. Use `manageProjectAssets` with a folder version for rename, a parent for creation, or `assetIds` and destination `folderId` for moves. Root is 0. Rename an uploaded project file using `expectedName`. For removal verify `expectedUrl` and `expectedName`, obtain confirmation and use `confirmDelete=true`. Story references block removal. Explain remaining generation references before requesting `allowGenerationReferences=true`. Verify the library listing afterward.
+
+For a character, location or item, use `readProjectAssetCard` with its story entity ID. Keep the target and `expectedRevision` for `editProjectAssetCard`. Use `rename` or `copy` with a unique `name`. Before `delete` show the video references, cast and dialogue counts, and protagonist impact. Require `confirmDelete=true`, separate authorization for `allowGenerationReferences=true` if applicable, and `allowDetach=true` if the protagonist or story nodes change. Affected lines become narration and lose their performance state and audio. Leave protected narrators and items used in the story intact.
+
+Use `set_ui_customization` only on request. Pass the selected theme and font, or reset using a null theme and the modern font. For a processed dialogue frame retain the image URL, dimensions, insets, processing version and all nine slices in `dialogueFrame`. A null `dialogueFrameUrl` restores the original frame.
+
 ## Workspace and task management (only when exposed)
 
-Use createStory for an explicitly requested new empty draft, and copyStory for a new unpublished copy of an owned story. Keep the returned storyId; do not silently switch the established target. When the live schema exposes requestId, supply a stable ID and reuse exact arguments after transport failure. Without requestId there is no replay protection; search listStories before repeating. Copying a collaborator's story is not supported in this batch.
+For an explicitly requested empty draft use `createStory` and choose `sourceLanguage` at creation. Existing projects keep their original language. For a new unpublished copy of an owned story use `copyStory`. Keep the returned storyId; do not silently switch the established target. When the live schema exposes requestId, supply a stable ID and reuse exact arguments after transport failure. Without requestId there is no replay protection; search listStories before repeating. Copying a collaborator's story is not supported in this batch.
 
 For a local asset, use `prepareStoryAssetUpload` with its story, filename and byte size. PUT the file directly with the returned headers, then call `uploadStoryAsset` with the same story and filename, `uploadId` and a stable `requestId`. For public HTTP(S) files, pass `sourceUrl`. Use exactly one of `uploadId`, `sourceUrl`, or the legacy Base64 field for programmatic transfers up to 512 KiB. Keep the file contents and signed information private. Use the live tool description to check extensions. The updated service supports GIF, UTF-8 TXT, PDF and common Office files alongside image, audio and video formats. TXT becomes canvas text, capped at 20 MiB. Videos are capped at 200 MiB. Assign distinct request IDs for each file. If `applicationStatus` is pending, use the returned `assetId` with `applyStoryAsset` to finish the existing canvas save. Read the exact entity and variant before applying an existing asset to an image or default BGM target.
 
-readGenerationTasks lists the current account's MCP image, story-subgraph and standalone media tasks; use retained taskIds for exact queries, since the default list is bounded active/recent records. On the updated backend manageGenerationTask supports individual MCP image tasks and standalone mcpmedia tasks; check its live description. cancel stops pending work only and does not promise a provider abort or refund. retry_application saves an existing successful result without new generation. retry_generation requires a failed task, explicit user intent for a new charge, allowNewCharge=true and a new stable requestId. Verify uncertain provider outcomes first; do not automatically retry failure or running tasks. Reuse that requestId for transport retries. Image retries create a new node/task while retaining the original; standalone retries create a new task whose successful result is saved to canvas when the live backend supports automatic canvas application. Subgraphs resume with original composeStoryFlow arguments, not this image control tool. Check actual status/read back; accepted is not saved.
+Use `readGenerationTasks` to inspect the current account's MCP image, subgraph and standalone tasks. Retain the returned IDs. For an individual image or standalone task, call `manageGenerationTask` only when the current status permits it. `cancel` handles pending work and queued video where supported. Verify cancellation and never assume a refund. For a successful output missing from the canvas use `retry_application`. For transfer failures use only `retry_transfer` on the existing task. `retry_generation` requires a confirmed generation failure, authorization for another charge, `allowNewCharge=true` and a fresh, stable request ID. Resume a subgraph with its original `composeStoryFlow` arguments.
 
 ## Establish the target
 
@@ -85,13 +103,13 @@ Use `generate_item_images` for explicitly requested images of existing saved ite
 
 Choose one unique requestId for each intended generation and keep it in the task record. `accepted` only acknowledges submission: poll `readImageTasks` using returned taskIds with reasonable intervals. Report saved, failed and application_pending separately. If application_pending, repeat the original requestId/targets/mode to retry saving the existing result without generating again. Never change requestId automatically after a timeout or failure. A new paid generation requires user intent. Do not call generic HTTP task endpoints or consume backend-owned tasks.
 
-The backend saves item imageUrl, linked canvas media and image history without an open editor. Ask the user to save and close the same Studio story before testing and reload after completion; concurrent Studio autosave conflicts remain unresolved. Backend restarts do not guarantee automatic continuation. Only use these tools when actually available; do not treat this instruction as proof of deployment.
+The backend saves the item image URL, linked canvas media and history. Preserve local edits before comparing saved results. If Studio reports a version conflict, review the newer saved draft before continuing. Check the saved task status after a service restart.
 
 ## Cover image (only when exposed)
 
 Use `generate_cover_poster` for an explicitly requested single story cover. Pass storyId, mode, requestId and reason. Optional referenceImageUrls overrides default references; [] means no references. Without an explicit selection, the server prefers main-character artwork followed by saved cover references. Artwork is not required. Follow the live schema: this initial implementation uses the fixed default image model, not the browser's selected model.
 
-Use the same accepted/taskIds/readImageTasks polling and retry rules as item images. Cover application saves coverPoster, linked canvas media and history. Do not automatically generate a cover when only item images were requested. No browser needs to remain open; save/close and reload Studio for comparison.
+Use the same accepted/taskIds/readImageTasks polling and retry rules as item images. Cover application saves coverPoster, linked canvas media and history. Do not automatically generate a cover when only item images were requested. Check the saved cover and reload Studio for comparison.
 
 ## Location images and dialogue frames (only when exposed)
 
@@ -99,7 +117,7 @@ Use `generate_location_images` for explicitly requested images of saved location
 
 Use `generate_dialogue_frame` for one explicitly requested dialogue frame. Follow the live schema for optional referenceImageUrls: omission uses the saved cover, [] disables references. The server saves the complete nine-slice frame and selected URL, preserving theme/font. Do not treat a plain image as a complete dialogue frame.
 
-Both tools incur prompt/image charges and use the item-image submission and recovery rules. Keep original requestId and arguments. Poll returned taskIds in groups of at most 100 until saved/failed; a failed predecessor blocks its dependent image. For application_pending, poll again before repeating the original request to finish application. The server saves asset fields, canvas and image history. Save and close the same Studio story before generation; reload after completion. These instructions require live tool availability, not merely this plugin version.
+Both tools incur prompt/image charges and use the item-image submission and recovery rules. Keep original requestId and arguments. Poll returned taskIds in groups of at most 100 until saved/failed; a failed predecessor blocks its dependent image. For application_pending, poll again before repeating the original request to finish application. The server saves asset fields, canvas and image history. Inspect the saved result before refreshing the editor.
 
 ## Character and all images (only when exposed)
 
@@ -126,6 +144,8 @@ Use `updates` for exact final values and `fields` for generation instructions, n
 When the live tool explicitly documents it, exact updates with ttsLanguage=other and no fields create a character without model calls or voice selection. This creates a character with no assigned voice; do not choose other for users who requested a supported speech language merely to avoid a charge. Adding fields still requests text generation. Supply at least one effective change.
 
 Use `updates.name` to rename the character. Use `stateOperations` to add, rename, edit, or remove an outfit or expression. Never send `addCharacterPhase` or `phaseOperations` with `operation: add`, even if an older server schema still lists them. Use phase updates or removals only when the user explicitly requests maintenance of an existing legacy phase and the live tool supports it. Preserve the protected default slots. Only update may carry a replacement name, and remove omits description. Do not apply the same change through both a batch and an individual tool. Removed references do not mean cloud assets were deleted.
+
+When a single explicit state change is needed, the dedicated tools are `addCharacterState` and `removeCharacterState`. Use `removeCharacterPhase` only to remove an approved legacy phase after checking its images and references.
 
 On the updated server, new state-only characters have `appearanceMode: "states"` and may omit `names` in the saved draft. Read the display name from `name` and looks from `states`. The omitted phase resolves to the single default image column. An older server may still return a default `names` entry, and existing multi-column characters keep their legacy `names` and phase references. Do not treat these older records as failed saves or attempt to clear or rebuild their image matrices. Use the live schema and read back after writing. After an uncertain creation, read characters before retrying to avoid duplicates.
 
@@ -161,13 +181,29 @@ If a graph/node result says `complete=false`, inspect its reason, omitted fields
 
 ## Outline changes (when exposed)
 
-Use `patchStoryOutline` only for explicitly requested outline edits. Read the current outline first. Apply operations sequentially with one-based positions; update/remove must include the exact expectedName at that position after prior operations. Rename a chapter in place rather than adding a replacement. Do not infer deletion from omission. Omit remainingRequest: it is a Caster follow-up field, not an MCP execution instruction.
+Use `patchStoryOutline` for requested outline edits. Read the current outline first. Apply operations sequentially with one-based positions. For update, remove or reorder include the exact `expectedName` at that step. Move a chapter using `op=reorder`, `position` and `toPosition`. Preserve the remaining chapter fields. Confirm removals explicitly. Omit the Caster-only `remainingRequest` field.
 
 This tool modifies the outline, not graph nodes or published content. Require the returned saved status and receipt to report a save. After uncertain outcomes, read back before retrying; replaying an add operation can create duplicates. If the requested tool is absent, explain the current server limitation instead of editing an archive through raw HTTP.
 
 ## Asset and world composition (when exposed)
 
 Use composeLocation/composeItem/composeWorldSetting when exposed and requested. Read current sections first for existing targets and use stable IDs. When updates is exposed, supply exact final values there for a model-free edit. Supply fields only for generation instructions. These forms are mutually exclusive. Empty updates explicitly clear requested fields except name. Exact new assets require a nonblank name. World updates use mode=modify; rewrite remains model generation. Require a saved receipt and independently read back the changes, including explicit clears and preserved image references. Exact patches support only the declared fields.
+
+## Confirmed story writing
+
+Use `readAuthoringTask` with the project ID alone to get its revision. For supported jobs keep one stable `requestId`, `expectedRevision` from the read when required and `allowCharge=true` for approved model use. Poll `readAuthoringTask` with the exact `tool` and `taskId`. Check partial results and any candidate retained after a conflict before considering another paid call.
+
+- `storyIntake` registers confirmed facts. A current protagonist or first outline can be set directly. Model-assisted composition or generating a missing roster and voices incurs charges. For exact roster edits use `storyIntakePatchCharacterRoster` with approved changes and verified voice IDs.
+- `rewriteStoryFlow` produces a candidate outline. `expand_outline` appends dialogue to one saved section. `generate_linear_story` replaces dialogue on a linear chain in story order. Inspect the entire chain first.
+- For a graph template request `includeTemplates=true` when reading the revision. Confirm the exact replacement and pass `confirmReplace=true` for a template replacement or either `grow_world` or `growWorldFromStoryIntake`. These world workflows can replace the story graph, locations and items and incur several charges. Use `expandDialogue=false` for structure only where supported.
+
+## Dialogue speech and interactions
+
+Configure a character's voice, speed and effects via `composeCharacter`. For one saved line call `generateDialogueSpeech` with the authoring revision, charge approval, request ID, exact `nodeId`, dialogue `componentId`, `branchId` and line `dialogueId`. Skip video branches. Reuse unchanged audio unless an authorized regeneration explicitly requests `force=true`. Poll `readAuthoringTask`, then verify the exact line, audio and unchanged text. In `video_studio`, `dialogueId` identifies the component.
+
+Inspect `readStoryInteractions` with the node ID for steps, anchors and exits, or without it for global parameters. Use its revision for one `editStoryInteractions` operation. Match `sectionId` to the component and `variantId` to the branch string. Place taps, swipes or puzzles after an exact dialogue row or at a video time in milliseconds. Supply both `durationMs` and `failureNextId` for timed steps. Confirm a replacement before changing a populated exit, replacing a step or discarding routes. Preserve parameter IDs, internal names and types. Recheck rules, choices, HUD and effective routes after each save.
+
+Run `validateStory` to check structure and `qualityCheck` for the broader creative review. `precheckRelease` provides an owner-only readiness report using the saved archive or workspace main. It never publishes. Leave visual playtesting and publication to the author in Studio.
 
 ## Existing image history and voice selection (only when exposed)
 
@@ -193,9 +229,15 @@ Use addDialogueComponents/modifyDialogueComponents/deleteDialogueComponents for 
 
 All exact node/choice/dialogue lists share a 100-operation cap. Use IDs returned by one call in later calls, not guessed IDs within the same batch. Read contentChanges and the saved receipt, then read back affected nodes. Unknown outcomes require readback before retry; no automatic replay of creation. Publication metadata for modifyNodes does not grant dialogue/routing permission.
 
+## Project mini-games
+
+Check `listMiniGames` and existing results first. For a new private draft, use `draftMiniGame` with the live fields, project images and cover. Use `baseDraftId` for a new revision. After the author selects a draft, `saveMiniGameDraft` builds that exact `draftId` into the chosen library. For a local runtime ZIP use `prepareMiniGameUpload`, upload the exact bytes privately, then `importMiniGame`. Use `copyMiniGame` to reuse an existing template, checking the source and destination first. Review the isolated preview before `applyMiniGame`. Confirm the project asset, one anchor or exit and any required failure destination. Follow the packaged mini-game skill for authoring and runtime constraints.
+
 ## AI story subgraphs (only when exposed)
 
-Use composeStoryFlow.generateSubgraphs only when the live schema exposes it and the user requests AI-generated plot. This is a paid text-generation operation, separate from exact node edits and image generation. Save and close the same Studio story before acceptance testing; MCP reads saved content, not browser changes. Use one subgraph per call, with storyId, reason and a unique requestId, and do not mix it with exact edit lists.
+Use composeStoryFlow.generateSubgraphs only when the live schema exposes it and the user requests AI-generated plot. This is a paid text-generation operation, separate from exact node edits and image generation. Start from the saved revision and check local edits before refreshing the editor. Use one subgraph per call, with storyId, reason and a unique requestId, and do not mix it with exact edit lists.
+
+When specifying the subgraph text model, choose a supported top-level `model`. Keep the model and all subgraph inputs constant when recovering a request.
 
 Read the actual entry/exit nodes and publication metadata first. Require known, structurally editable entries; unknown status is not permission to write. Starts with an existing successor must include that successor among exits. Defaults are nodeNum=5, layerNum=3, endingNum=2 and expandDialogue=false. Counts must follow live limits; endingNum counts generated graph terminals including returns to supplied exits, not necessarily story endings. The server uses its default text model and saved story language/context. expandDialogue generates text mapped to existing characters, without creating characters, binding locations, synthesizing speech or generating images.
 
@@ -205,11 +247,11 @@ This is synchronous generation with durable result recovery, not a guarantee of 
 
 ## Standalone generation (only when exposed)
 
-Use generateMedia for standalone text, image, speech, instrumental music or text-to-video. It still requires an editable saved storyId for ownership and billing, but no characters, graph or reference images. Resolve the intended story first; create an empty story only if requested. Do not confuse generic images with the asset-specific image tools that also update characters/locations/items/covers/dialogue frames.
+Use `generateMedia` for standalone text, image, speech, instrumental music or video on the saved project canvas. For entity images and frames, use the dedicated tools above to bind the result to the requested entity. Read `readAssetCanvas` with the node ID to inspect current incoming edges, generation settings and the original reference snapshot. Pass `references` using exact node IDs and connection roles supported by that model. Keep user-specified models, dimensions, prompt language, duration, aspect ratio, resolution and audio settings. Use the live defaults when the author has no preference.
 
 Obtain authorization for paid generation, keeping already authorized scope and budget. Supply a stable requestId per intentional generation and preserve the exact arguments for transport retries. Record taskId immediately. Repeat the same request to recover the task; changing arguments with the same ID conflicts. Failed/interrupted tasks are not automatically regenerated. Never change requestId just to work around a timeout. Idempotency is limited by task retention, not permanent.
 
-For speech, prompt is the exact text to speak. Supply a known valid voiceId and language (zh-CN/en-US/ja-JP); use searchTTSVoices when exposed, an existing character voice, or a user-provided valid ID. For image/video only, aspectRatio is optional (default 16:9). For video only, durationSeconds is 4–10 (default 5), resolution is 720p. Music is instrumental. Follow the live schema for supported provider options and reference media.
+For speech, `prompt` is the exact text to speak. Supply a valid `voiceId` and a supported language. Confirm voice choices via `searchTTSVoices` when needed. For music check every returned canvas node. For video, distinguish native sound generated with the visuals from restoring an existing audio track.
 
 When the live `generateMedia` schema exposes `videoOptions.originalAudioNodeId`, select an author-authorized audio or video node and include the same node in `references`. The service checks that its audio is readable, generates silent pictures, and applies the selected original track. If the result is marked `originalAudioStatus: silentPreview`, use `retry_application` on the original task rather than starting generation again.
 
@@ -220,6 +262,14 @@ Poll readMediaTasks with the returned taskIds at a reasonable interval (e.g. 10�
 On a backend that supports automatic canvas application, new generateMedia results are saved as material/text nodes on the requested story canvas. Continue querying after generation succeeds until applied=true, recording canvasNodeIds. If canRetryApplication remains true, manageGenerationTask retry_application saves the existing result without another generation charge. Do not upload the same output again merely to put it on canvas. Keep all returned image/music candidates. Entity-specific tools handle requests to replace a character/location/item/cover/dialogue frame. Standalone speech/music/video do not select themselves as a character voice, story BGM or dialogue video.
 
 Older tasks and backends may only retain result URLs/text. Follow their live description and report that boundary. The existing music service may also record music in its library. When explicitly adopting a result to a supported asset/BGM target, use the existing uploadStoryAsset/applyStoryAsset path and verify that application separately. Respect size/format limits. No publishing, universal cancellation, automatic paid retry or restart takeover is implied.
+
+When changing a text node's actual instruction, use `targetNodeId` with `kind=text` and the new prompt. For a paid in-place redo read the target node first. Use `generateMedia` with its `kind`, `redoNodeId`, `expectedRedoKey` from `redoKey`, approved `allowNewCharge=true` and a fresh `requestId`. Keep the saved prompt, reference edges and generation settings. Get separate approval for an optional silent retry. Use transfer recovery for a failed transfer. Verify the same node ID on completion.
+
+To promote a completed canvas draft, provide the saved story, video kind, stable request ID and `videoOptions.sourceDraftTaskId`. The provider inherits prompt, reference files, timing, ratio and sound settings. Omit those fields from the promotion. Check the chosen original track in the finished output.
+
+For `editAssetCanvas` use `expectedRevision` from `readAssetCanvas`. Connect or disconnect with `sourceNodeId`, destination `nodeId` and `connectionType`. Confirm replacing a style or object reference. Arrange all, a selection or a workflow. For `delete` confirm the precise node and use `confirmDelete=true`. Files and history remain. Reread afterward.
+
+Use `processCanvasImage` with the canvas revision, image node ID and stable request ID. `crop` takes an aspect ratio. `remove-background` accepts matting settings. For `outpaint` confirm the model charge and target dimensions, pass `allowCharge=true` and set the desired placement. Poll `readAuthoringTask` with the tool name and task ID. Verify the new linked result and intact source.
 
 ## Video Studio (only when exposed by the live server)
 
@@ -234,6 +284,10 @@ Use `video_studio` for saved dialogue or conditional-branch clips. It requires `
 
 Use `list_runs` with the same dialogue and branch IDs to find a saved run, `read_run` with its exact `runId` to inspect clips, and `list_video_versions` to read saved dialogue video versions. These operations preserve the current run and selection.
 
+For an approved prompt or automated workflow use `allowCharge=true` and a stable `requestId`. `generate_prompt` plans a new run. `generate_clip_prompt` edits one clip prompt. `generate_video` with `generatePromptFirst=true` prepares its prompt before generation. `full_workflow` can generate missing prompts and clips, compose and apply the result. Confirm that full scope and set `maxVideos` to the authorized number of new video submissions. Zero permits no new videos. Poll `read_workflow` by task ID for these jobs. Review partial receipts before retrying.
+
+Use `cancel_video` only for an exact queued clip and output. `load_run` switches an idle studio by run ID. `select_video_version` applies a verified version ID to the dialogue. `export_video` returns the requested dialogue video, saved version or exact clip/output pair. Keep private download links out of logs and check the resulting selection separately.
+
 ## Project music library
 
 Use `generate_project_music` for an explicitly chosen editable project when the author wants new music in that project's library. Confirm the generation cost, then send `allowCharge: true` and a stable `requestId`. Poll `readGenerationTasks` with the task ID and report `libraryStatus` and each track's `registered` flag. Reuse exact inputs after transport failure. If library registration is incomplete, keep the returned track URLs and report the saved and pending results. The existing BGM and canvas remain intact.
@@ -243,7 +297,7 @@ Use `generate_project_music` for an explicitly chosen editable project when the 
 
 For composeCharacter, composeLocation, composeItem, composeWorldSetting, createStory, copyStory, importStory, uploadStoryAsset and applyStoryAsset, always supply a stable requestId when supported. Keep exact arguments. A successful transport retry returns the stored result without repeating side effects. request_id_conflict means parameters changed. operation_outcome_unknown means a prior call may have executed: read back and report, never silently choose a new ID. Protection lasts only while task records remain. Older servers/callers without requestId have no such guarantee. This does not add multiwriter conflict protection.
 
-applyStoryAsset requestId is a later server extension, absent from preview.5. Use it only when the live schema exposes it; otherwise report the receipt test as BLOCKED. Replaying an old successful application returns its original receipt without replacing a user's newer image. A deliberate new application needs a new requestId. Canvas node deduplication alone is not durable request identity protection. This operation applies an existing asset and does not generate or incur a new model charge.
+When the live schema includes `requestId` for `applyStoryAsset`, keep the same ID for an interrupted request. A replay returns the earlier receipt and preserves any newer image. A separate intentional application needs a new ID. Adopting an existing asset has no model charge.
 
 For standalone tasks, readMediaTasks exposes canCancel/canRetryGeneration/nextStep and, on backends with automatic canvas application, applied/canvasNodeIds/canRetryApplication. Cancel only pending tasks; a running provider request remains active and may charge. retry_generation requires a confirmed failed task and user authorization for another charge, allowNewCharge=true and a new stable requestId. Query failures alone are not failed generation. When the live backend reports canRetryApplication=true, retry_application saves the existing successful result to canvas without a new generation charge. Verify applied=true and the returned canvasNodeIds. For older tasks/backends that retain URLs or text only, follow their live application options and explicitly requested adoption target.
 
@@ -252,3 +306,5 @@ For standalone tasks, readMediaTasks exposes canCancel/canRetryGeneration/nextSt
 When planPromoVideo appears in the connected tool list, use it for a promotion request about a saved, editable story. Send the story ID, language, operation and the relevant evidence. For a free starting board, choose templateBoard with template (choice, character or twist), name and duration (15 or 30 seconds). For a recast, send timestamped reference frames and available transcript to referenceAnalysis, then pass its findings and the selected lead to storyboard. For highlights, pass verified source candidates and their requested order to fitTimeline. Model-assisted stages incur usage charges.
 
 Show the returned storyboard or edit list to the author. If they request video generation and confirm the settings and cost, use generateMedia with supported inputs and track its original task ID with readMediaTasks. The Studio workflow handles branded highlight export.
+
+Use `renderPromoVideo` for the approved render. Use only assets from the chosen project. Get explicit charge approval for `recast`, `finalize`, `transcribe` or cross-language `copies`. Keep a stable request ID for recast, draft finalization and transfer recovery. Poll `read` by task ID. Use `retry_transfer` for delivery failures. For `brand`, `highlights` and `copies` repeat the identical arguments until completion. Verify the actual returned files for each requested channel, language, ratio and size. These outputs are separate from the story and canvas.

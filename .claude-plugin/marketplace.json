@@ -15,7 +15,7 @@
     {
       "name": "castloop-studio-sit",
       "source": "./claude/castloop-studio-sit",
-      "description": "Connect to CastLoop Studio SIT to find stories, read saved content and use supported character, asset, world and outline editing tools."
+      "description": "Connect to CastLoop Studio SIT to review manuscripts, edit stories and interactions, and work with project assets, media and Video Studio."
     }
   ]
 }

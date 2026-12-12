@@ -2,7 +2,7 @@
 
 本目录提供 Codex 插件。Claude 聊天、Cowork 与 Claude Code 使用独立的 [Claude SIT 包](../../claude/castloop-studio-sit/README.md)；ChatGPT 通过连接器接入。安装与授权见[客户端指南](../../docs/agent-clients.md)。Codex 与 Claude 使用各自客户端的 OAuth 自动注册，不共享固定 Client ID。
 
-Codex 插件版本 **0.1.30**，连接测试环境。本版补充项目音乐库、素材检索、角色参考音频和 Video Studio 运行历史指引。先确认配套后端已部署，再按当前授权下的实时工具执行。
+Codex 插件版本 **0.1.31**，连接测试环境。本版补充文稿、整篇创作、交互、素材卡片、画布、Video Studio 工作流和发布预检指引。先确认配套后端已部署，再按当前授权下的实时工具执行。
 
 角色新增造型使用状态。H5 小游戏创作和项目素材上传继续沿用现有流程。上传本地素材时优先使用后端直传，已有公网链接可直接导入。独立生成结果可自动保存到故事画布并补存成功产物。精确地点／道具／世界观文字、历史图片采用、音色查询及项目 JSON／ZIP 传输以实时工具为准。
 
@@ -20,7 +20,20 @@ Codex 插件版本 **0.1.30**，连接测试环境。本版补充项目音乐库
 | `add/removeCharacterState`（及历史阶段维护） | 角色状态独立增删入口，不生图；不再新增阶段 |
 | `readStorySections` / `readStoryGraph` / `readStoryNodes` | 读取故事、资产和剧情 |
 | `readDocument` | 按行读取显式选定故事的已保存原稿或关联全文评审文本，支持续读和源版本校验。用 `readStorySections(section=structureReview)` 查看已保存的标题标记和批注正文。需实时工具支持。 |
-| `readProjectAssets` | 读取项目素材库，按名称、媒体类型、类别、来源和文件夹筛选，支持排序和分页 |
+| `readManuscriptReview` / `editManuscriptReview` | 读取与批注原稿或关联全文，核对原文后修改、处理修订和标记 |
+| `previewManuscriptStructure` / `readManuscriptStructure` / `applyManuscriptStructure` | 经授权解析原稿、分页检查场景与出口，确认后选择写入 |
+| `readSourceDigest` / `buildSourceDigest` / `refreshSourceDigestForDocument` | 免费提取或经授权生成模型摘要，核对来源版本与调用上限 |
+| `checkChapterAgainstSource` / `checkSourceConsistency` / `qualityCheck` / `validateStory` | 比对原文证据、检查剧情质量和结构 |
+| `readAuthoringTask` / `storyIntake` / `storyIntakePatchCharacterRoster` | 读取创作版本、登记设定、调整角色名单、轮询创作任务 |
+| `rewriteStoryFlow` / `expand_outline` / `generate_linear_story` / `grow_world` / `growWorldFromStoryIntake` | 提出大纲、扩写章节或生成整篇。先确认费用和已有内容的替换范围 |
+| `generateDialogueSpeech` | 逐句配音，绑定正文、条件分支和具体台词 |
+| `readStoryInteractions` / `editStoryInteractions` | 检查和调整交互步骤、锚点、条件、出口、参数及 HUD |
+| `listMiniGames` / `draftMiniGame` / `saveMiniGameDraft` / `applyMiniGame` | 按指定草稿生成可预览版本，核对资源及成功失败出口后应用 |
+| `readProjectAssets` / `manageProjectAssets` | 检索项目素材，管理文件夹与文件名、移动素材、核对引用后移除上传文件 |
+| `readProjectAssetCard` / `editProjectAssetCard` | 查看角色、场景和道具影响，确认改名、复制或删除 |
+| `readAssetCanvas` / `editAssetCanvas` / `processCanvasImage` | 读取节点和生成参数、操作连线和排版、删除节点、裁剪、抠图与扩图 |
+| `set_ui_customization` | 主题、字体、复位与完整九宫格对话框 |
+| `precheckRelease` | 创建者只读发布预检，工作区检查主线 |
 | `generate_project_music` | 经用户明确授权，生成并登记项目音乐库。查询 `readGenerationTasks` 确认逐首入库结果 |
 | `patchStoryOutline` | 修改大纲，不直接修改剧情节点 |
 | `composeStoryFlow` | 精确节点/选项/对话编辑；新后端支持单个 AI 剧情子图生成并保存，可能收费，需实时 schema 暴露 generateSubgraphs |
@@ -32,8 +45,9 @@ Codex 插件版本 **0.1.30**，连接测试环境。本版补充项目音乐库
 | `generate_character_images` | 按阶段/状态选择立绘、头像、多视图；头像裁剪免费，立绘及多视图可能收费 |
 | `genAllImages` | 五类图片统一批次，角色仅默认阶段/状态，封面和对话框各一张；可能收费 |
 | `readImageTasks` | 查询已提交图片任务与结果写回状态 |
-| `generateMedia` / `readMediaTasks` | 独立文本、通用图片、语音、纯音乐、文生视频；稳定请求 ID、异步查询，不自动覆盖故事 |
-| `video_studio` | 操作已保存的对白或条件分支片段，支持生成、历史选片、片段排序和删除、失败转存重试、合成和设为剧情视频。需要配套后端与作品编辑权限，生成前确认费用 |
+| `generateMedia` / `readMediaTasks` | 独立文本、图片、语音、纯音乐和视频。支持素材连线、画布节点原地重做、保留原音轨和经授权的无声补做。转存失败只重试转存 |
+| `video_studio` | 操作已保存的对白或条件分支片段，支持提示词、整套工作流、历史选片、片段调整、排队取消、转存重试、合成、设为剧情视频与导出。需要配套后端与作品编辑权限，生成前确认费用 |
+| `renderPromoVideo` | 宣传片重制、草稿转正、品牌片尾、高光剪辑、转录与分渠道导出 |
 | `planPromoVideo` | 宣发视频规划：模板起稿（`templateBoard`）、参考片拆解与主角替换分镜（`referenceAnalysis`/`storyboard`）、高光混剪剪辑单编排（`fitTimeline`）；需实时 schema 支持 |
 
 故事读改仍使用明确的 storyId 和作品编辑权限；可先通过 listStories 将名称解析为 ID，重名时由用户确认。旧后端未提供列表时仍手动指定 ID，未开放新参数时保留基础修改范围。上述新增能力需后端部署，不能仅凭插件版本判断可用。默认 Narrator 受保护；读取线上已保存的可编辑草稿，不包含浏览器未保存内容。生图须明确请求，提交任务不代表结果已保存；轮询后独立读回核对。独立语音合成需新后端 generateMedia；不提供发布能力。
