@@ -1,6 +1,6 @@
 {
   "name": "castloop-studio-sit",
-  "version": "0.1.31",
+  "version": "0.1.32",
   "description": "Connect to CastLoop Studio SIT to review manuscripts, edit stories and interactions, and work with project assets, media and Video Studio.",
   "author": {
     "name": "CastLoop"
@@ -8,7 +8,7 @@
   "interface": {
     "displayName": "CastLoop Studio SIT",
     "shortDescription": "查找、读取与编辑测试故事",
-    "longDescription": "连接 CastLoop Studio 测试环境，按授权读取已保存的故事、评审原稿、编辑剧情和交互、管理项目素材、逐句配音、在画布和 Video Studio 生成内容并处理宣传片。支持只读发布预检。需要 Studio 账号和对应权限，部分生成会扣钻。实际能力以连接后的工具目录为准。",
+    "longDescription": "连接 CastLoop Studio 测试环境，按授权读取已保存的故事、评审原稿、编辑剧情和交互、管理项目素材、逐句配音、估算画布视频费用、在画布和 Video Studio 生成内容并处理宣传片。支持只读发布预检。需要 Studio 账号和对应权限，部分生成会扣钻。实际能力以连接后的工具目录为准。",
     "developerName": "CastLoop",
     "category": "Creativity",
     "logo": "./assets/icon.png",
