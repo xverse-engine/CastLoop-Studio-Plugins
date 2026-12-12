@@ -311,6 +311,8 @@ For an approved prompt or automated workflow use `allowCharge=true` and a stable
 
 Use `cancel_video` only for an exact queued clip and output. `load_run` switches an idle studio by run ID. `select_video_version` applies a verified version ID to the dialogue. `export_video` returns the requested dialogue video, saved version or exact clip/output pair. Keep private download links out of logs and check the resulting selection separately.
 
+On Studio 3.49.0-preview.14 or later, use `export_video` with the exact `clipId` and `outputId` to download a completed take. The selected output uses its saved trim. Another take exports in full without changing the selection. A failed trim must be reported as a failed export. Do not replace it with the untrimmed source. When setting a trim via `update_clip`, provide `trimStartSeconds`, `trimEndSeconds` and the measured `trimSourceDurationSeconds` if the output has no saved duration. Use seconds with millisecond precision and keep at least 0.1 seconds.
+
 ## Project music library
 
 Use `generate_project_music` for an explicitly chosen editable project when the author wants new music in that project's library. Confirm the generation cost, then send `allowCharge: true` and a stable `requestId`. Poll `readGenerationTasks` with the task ID and report `libraryStatus` and each track's `registered` flag. Reuse exact inputs after transport failure. If library registration is incomplete, keep the returned track URLs and report the saved and pending results. The existing BGM and canvas remain intact.
