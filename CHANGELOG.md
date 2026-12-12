@@ -1,5 +1,10 @@
 # Changelog
 
+## SIT 0.1.33 · 2026-12-12
+
+- Codex、Claude 和 Antigravity 的 SIT 指引新增 `quoteCanvasMedia`。画布图片可查看输出费用及已计入的输入，音乐按每首显示。
+- 说明按图片模型选择画幅、精确尺寸的优先级，以及提交后如何核对生成和保存结果。
+
 ## SIT 0.1.32 · 2026-12-12
 
 - Codex、Claude 与 Antigravity 的 SIT 指引新增 `quoteCanvasVideo`。按本次参数和素材估算首轮费用，区分确定数值、区间和未知价格。草稿转正与额外无声补做单独计费。
