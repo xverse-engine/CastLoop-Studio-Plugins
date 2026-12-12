@@ -2,7 +2,7 @@
 
 本目录提供 Codex 插件。Claude 聊天、Cowork 与 Claude Code 使用独立的 [Claude SIT 包](../../claude/castloop-studio-sit/README.md)；ChatGPT 通过连接器接入。安装与授权见[客户端指南](../../docs/agent-clients.md)。Codex 与 Claude 使用各自客户端的 OAuth 自动注册，不共享固定 Client ID。
 
-Codex 插件版本 **0.1.36**，连接测试环境。配套 Studio 3.49.0-preview.12 支持读取编辑器保存后的分镜，按单节点确认重做已完成的项目图。先核对 `inspect` 的当前选片和剪辑。画布重做需用节点详情返回的 `redoKey`，采用到项目卡片需单独操作。
+Codex 插件版本 **0.1.37**，连接测试环境。配套 Studio 3.49.0-preview.13，可在 Video Studio 中查询尚未采用的后台合并成片。按同一对白和分支查询，使用返回的版本 ID 导出。作者明确指定后再设为剧情视频。画布重做需用节点详情返回的 `redoKey`，采用到项目卡片需单独操作。
 
 场景主图默认 9:16，多视图默认 16:9。单独重做对白框时沿用已保存的参考图，未设置过才用封面。`referenceImageUrls: []` 明确清空。先确认配套后端已部署，再按当前授权下的实时工具执行。
 
