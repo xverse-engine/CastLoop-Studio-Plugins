@@ -101,6 +101,8 @@ Distinguish permission errors (insufficient_scope/forbidden) from token errors; 
 
 For character, location, item, cover and dialogue-frame images and `genAllImages`, use `imageModel` and `size` from that tool’s live schema. The model ID includes quality when applicable. Seedream 5.5 uses `doubao-seedream-5-5-261028`. Reserve Nano Banana 3 for supported layered canvas operations. Keep the same model, size and references when replaying a request.
 
+On Studio 3.49.0-preview.11 or later, use the selected model's resolution presets or, for supported models, exact pixel dimensions such as `1024x1536`. Exact dimensions set the aspect ratio. MiniMax H3 defaults to 2K and Seedream 5.5 to 1.5K. Nano Banana accepts presets only. Keep the explicit size when resuming. For separate image sizes or models, submit separate groups. The default scene pair is a 9:16 location preview and a 16:9 multi-view image. Once the tasks are saved, verify the applied image and its source links on the canvas when the connection exposes `readAssetCanvas`.
+
 ## Item images (only when exposed by the live server)
 
 Use `generate_item_images` for explicitly requested images of existing saved items. Read the target story/items first. Pass exact `storyId`, `targets: [{itemId}]`, `mode`, `requestId`, and `reason` according to the live schema. `fill_missing` preserves existing images; `regenerate` replaces selected item images. Prompt preparation and image generation can incur charges; do not infer image generation from requests to edit item descriptions.
@@ -119,7 +121,7 @@ Use the same accepted/taskIds/readImageTasks polling and retry rules as item ima
 
 Use `generate_location_images` for explicitly requested images of saved locations. Read locations first; pass `storyId`, `targets: [{locationId, assets: ["preview", "multiView"]}]`, `mode`, `requestId` and `reason`. Either asset can be requested independently. A requested multiview automatically generates its missing main image first; when both are regenerated, multiview references the new main. Regenerating only the main preserves the existing multiview. Do not infer image generation from location text edits.
 
-Use `generate_dialogue_frame` for one explicitly requested dialogue frame. Follow the live schema for optional referenceImageUrls: omission uses the saved cover, [] disables references. The server saves the complete nine-slice frame and selected URL, preserving theme/font. Do not treat a plain image as a complete dialogue frame.
+Use `generate_dialogue_frame` for one explicitly requested dialogue frame. Follow the live schema for optional `referenceImageUrls`. On Studio 3.49.0-preview.11 or later, omission reuses saved frame references, including an empty selection, and uses the cover only when the frame has no saved selection. An explicit list overrides that choice and `[]` disables references. In a batch, the default frame follows the newly generated cover. The server saves the complete nine-slice frame and selected URL, preserving theme/font. Do not treat a plain image as a complete dialogue frame.
 
 Both tools incur prompt/image charges and use the item-image submission and recovery rules. Keep original requestId and arguments. Poll returned taskIds in groups of at most 100 until saved/failed; a failed predecessor blocks its dependent image. For application_pending, poll again before repeating the original request to finish application. The server saves asset fields, canvas and image history. Inspect the saved result before refreshing the editor.
 
@@ -283,7 +285,7 @@ To promote a completed canvas draft, provide the saved story, video kind, stable
 
 For `editAssetCanvas` use `expectedRevision` from `readAssetCanvas`. Connect or disconnect with `sourceNodeId`, destination `nodeId` and `connectionType`. Confirm replacing a style or object reference. Arrange all, a selection or a workflow. For `delete` confirm the precise node and use `confirmDelete=true`. Files and history remain. Reread afterward.
 
-Use `processCanvasImage` with the canvas revision, image node ID and stable request ID. `crop` takes an aspect ratio. `remove-background` accepts matting settings. For `outpaint` confirm the model charge and target dimensions, pass `allowCharge=true` and set the desired placement. Poll `readAuthoringTask` with the tool name and task ID. Verify the new linked result and intact source.
+Use `processCanvasImage` with the canvas revision, image node ID and stable request ID. `crop` takes an aspect ratio. `remove-background` accepts matting settings. For `outpaint` confirm the model charge and target dimensions, pass `allowCharge=true` and set `targetWidth`, `targetHeight`, `resolution` and the desired placement according to the live schema. Omit the project image `size` field. Poll `readAuthoringTask` with the tool name and task ID. Verify the new linked result and intact source.
 
 ## Video Studio (only when exposed by the live server)
 
