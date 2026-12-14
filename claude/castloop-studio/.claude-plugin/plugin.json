@@ -1,7 +1,7 @@
 {
   "name": "castloop-studio",
-  "version": "1.2.0",
-  "description": "Create with CastLoop Studio: find stories, edit scripts and assets, create playable H5 mini-games, generate media and save results to your projects.",
+  "version": "1.3.0",
+  "description": "Review manuscripts, edit interactive stories, create H5 mini-games, generate assets on the canvas, work in Video Studio and render promotional videos with CastLoop Studio.",
   "author": {
     "name": "CastLoop"
   },
