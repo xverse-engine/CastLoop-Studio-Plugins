@@ -1,8 +1,8 @@
 {
   "name": "castloop-studio-sit",
   "displayName": "CastLoop Studio SIT",
-  "version": "0.1.39",
-  "description": "Connect to CastLoop Studio SIT to review manuscripts, edit stories and interactions, and work with project assets, media and Video Studio.",
+  "version": "0.1.40",
+  "description": "Connect to CastLoop Studio SIT to review manuscripts, edit interactive stories, generate assets, and cut story or promotional videos on a multitrack timeline.",
   "author": {
     "name": "CastLoop"
   },

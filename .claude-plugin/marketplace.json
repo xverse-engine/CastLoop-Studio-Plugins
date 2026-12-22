@@ -10,12 +10,12 @@
     {
       "name": "castloop-studio",
       "source": "./claude/castloop-studio",
-      "description": "Review manuscripts, edit interactive stories, create H5 mini-games, generate assets on the canvas, work in Video Studio and render promotional videos with CastLoop Studio."
+      "description": "Review manuscripts, edit interactive stories, create mini-games, generate assets, and cut story or promotional videos on a multitrack timeline in CastLoop Studio."
     },
     {
       "name": "castloop-studio-sit",
       "source": "./claude/castloop-studio-sit",
-      "description": "Connect to CastLoop Studio SIT to review manuscripts, edit stories and interactions, and work with project assets, media and Video Studio."
+      "description": "Connect to CastLoop Studio SIT to review manuscripts, edit interactive stories, generate assets, and cut story or promotional videos on a multitrack timeline."
     }
   ]
 }

@@ -210,6 +210,12 @@ Configure a character's voice, speed and effects via `composeCharacter`. For one
 
 Inspect `readStoryInteractions` with the node ID for steps, anchors and exits, or without it for global parameters. Use its revision for one `editStoryInteractions` operation. Match `sectionId` to the component and `variantId` to the branch string. Place taps, swipes or puzzles after an exact dialogue row or at a video time in milliseconds. Supply both `durationMs` and `failureNextId` for timed steps. Confirm a replacement before changing a populated exit, replacing a step or discarding routes. Preserve parameter IDs, internal names and types. Recheck rules, choices, HUD and effective routes after each save.
 
+For a video QTE, match the branch and inspect nearby frames with `readVideo`. Compare current anchors, times and paths before adding anything. After a timeout read back first. Repeat at one anchor only when the author intends consecutive gestures.
+
+- Use `put_step` with `anchor.type=video_time` and clip-local `atMs` for an interruption that resumes on success. Use `after_line` with the exact dialogue ID and frame zero for text. Use `set_game_exit` without anchor for a terminal gesture with success `nextId`. For a still use `background.type=frame` and `frameAtMs`. For motion use `video_segment` with `startMs`, `endMs`, `loop` and optional `slowMotionRate`. Exit times are cumulative and must stay within the final video.
+- Tap uses `position` and optional `requiredTapCount`. Swipe uses at least two distinct ordered `points`, with optional absolute `controlOut` and `controlIn` for a curve. For a visible subject normalize every xRatio/yRatio inside its rotated frame contentRect. Only if advertised by the tool, pass `step.coordinateSpace=video` once. Readback contains screen ratios. Check every point and control handle against readVideo.qteSafeArea when provided. Use stage ratios for fixed controls. If cropped or uncertain, choose another visible instant or ask the author. Never force a hidden target to the edge.
+- Omit both timing and failure fields for untimed gestures. Confirm the timeout destination and parameter effects before adding them. Check `successConsequences` and `failureConsequences` against existing parameter IDs, names and types. Read back anchor, background, path, time limit and routes. A media warning leaves timing unverified.
+
 Run `validateStory` to check structure and `qualityCheck` for the broader creative review. `precheckRelease` provides an owner-only readiness report using the saved archive or workspace main. It never publishes. Leave visual playtesting and publication to the author in Studio.
 
 ## Existing image history and voice selection (only when exposed)
@@ -290,7 +296,21 @@ For `editAssetCanvas` use `expectedRevision` from `readAssetCanvas`. Connect or 
 
 Use `processCanvasImage` with the canvas revision, image node ID and stable request ID. `crop` takes an aspect ratio. `remove-background` accepts matting settings. For `outpaint` confirm the model charge and target dimensions, pass `allowCharge=true` and set `targetWidth`, `targetHeight`, `resolution` and the desired placement according to the live schema. Omit the project image `size` field. Poll `readAuthoringTask` with the tool name and task ID. Verify the new linked result and intact source.
 
+## Editing saved videos in Studio 3.52 (when available)
+
+Use `video_edit` for a private timeline draft. Pass storyId as an integer. If `list` returns promotionVideos but the host still displays the older edit schema, refresh the tool list or reconnect in a new conversation before using new operations. Never submit fields the host does not expose. Check the live operation list first. If the requested operation is missing, explain the limitation and leave the source unchanged. After `copyStory`, use the new storyId and look up the copied media and applied edits again. Never reuse the original project's draft or run IDs.
+
+1. Call `list` with storyId. To edit a saved promotion, look in promotionVideos and confirm the intended node if several match. Resume with `read` and editId or use `create` with the saved nodeId and a stable requestId. Respect browser leases.
+2. Agree on the requested changes. For a bounded run obtain explicit approval, then call `begin` with editId, expectedRevision, requestId and confirmed=true. Pass runId on edits and reviews. Check `budget`, stop on new instructions with `stop`, and never renew automatically.
+3. Inspect with `analyze` or `frames` where available. Use `edit` with the current revision and a stable requestId per reversible batch. Trim in source seconds and split in timeline seconds. Read back IDs before placing overlays or audio. Use `detachAudio` on a main clip with sound. Set mirror or reverse on a main clip through properties. Reuse exact arguments after a lost reply and check the revision before proceeding.
+4. Check reviewWindows with `preview` in edited seconds, at most 12 seconds per preview. Inspect both sides of cuts, subtitles and audio. Report unchecked intervals. Stop the run and leave a draft unless the author approves more.
+5. Obtain separate approval for `export` and then for `apply` to the chosen revision and destination. Pass confirmed=true and distinct request IDs. Check export status before applying its exportId. The first application to a promotion links a derived video on the same page and keeps the source. Applying does not publish a story.
+
 ## Video Studio (only when exposed by the live server)
+
+On Studio 3.52.1 and later, `generate_prompt` uses the director template for the selected video model. The server checks that the shots cover the saved story units in order and fit the model’s duration limits. If validation fails, inspect the saved script and the reported issue before proposing a correction. Do not drop dialogue or reorder events to fit a time limit. Older servers may return different diagnostics. Check coverage and timing against the saved script before requesting video generation.
+
+For scene generation check the dialogue location, the character look for that scene and the actual bound voice audio. Resolve missing references with the author before generation. Do not silently substitute a portrait or another speaker. Keep reference order consistent with the dialogue.
 
 Use `video_studio` for saved dialogue or conditional-branch clips. It requires `studio:read` and `studio:write` plus edit access to the story. Start with `operation: inspect` and keep the same `storyId`, section `nodeId`, `dialogueId` and optional `branchId` throughout. If the live tool or a requested parameter is missing, report what this connection supports before attempting a write or generation. The tool reads saved content. Ask the author to save any editor changes needed for the request. For standalone canvas media, use the `generateMedia` workflow above.
 
@@ -328,7 +348,7 @@ For standalone tasks, readMediaTasks exposes canCancel/canRetryGeneration/nextSt
 
 ## Promotional videos
 
-For a saved promotion, check that the live `planPromoVideo` and `renderPromoVideo` schemas expose `operation=project` (Studio SIT 3.51.0-preview.10 or later). Use the editable story ID, the signed-in editor’s own saved promotion and the requested version. A promotion edit belongs to these tools. Use `video_studio` only for an explicit story-video task. If project actions are missing, tell the user which step needs the newer backend and keep the existing planning and rendering path below.
+For a saved promotion, check that the live `planPromoVideo` and `renderPromoVideo` schemas expose `operation=project` (check for support on older servers). Use the editable story ID, the signed-in editor’s own saved promotion and the requested version. A promotion edit belongs to these tools. Use `video_studio` only for an explicit story-video task. If project actions are missing, tell the user which step needs the newer backend and keep the existing planning and rendering path below.
 
 Send `storyId`, `operation=project` and nested `project`. Start with `planPromoVideo` and `project.action=capabilities` or `list` (optionally filter by conversationId). Resolve ambiguity before `get` with promoProjectId and optional versionId. Read the saved revision, activeVersionId, pending plan, operation and version history. The browser may still be previewing another version. Never assume access to unsaved edits.
 
