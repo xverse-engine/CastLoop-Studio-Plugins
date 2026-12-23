@@ -281,7 +281,7 @@ Use `video_edit` for a private timeline draft. Pass storyId as an integer. If `l
 4. Check reviewWindows with `preview` in edited seconds, at most 12 seconds per preview. Inspect both sides of cuts, subtitles and audio. Report unchecked intervals. Stop the run and leave a draft unless the author approves more.
 5. Obtain separate approval for `export` and then for `apply` to the chosen revision and destination. Pass confirmed=true and distinct request IDs. Check export status before applying its exportId. The first application to a promotion links a derived video on the same page and keeps the source. Applying does not publish a story.
 
-For Studio 3.53 Preview, check the live `video_edit` schema. With an explicit request, `detachAudio` can also target a video layer such as `layer:overlay-id` when supported. Read the resulting audio ID before changing it. Detached audio stays at its own timeline position when its former picture is moved or deleted. Automatic separation on insert and embedded caption import are Studio controls. They do not run when a draft is opened.
+For Studio 3.53.0, check the live `video_edit` schema. With an explicit request, `detachAudio` can also target a video layer such as `layer:overlay-id` when supported. Read the resulting audio ID before changing it. Detached audio stays at its own timeline position when its former picture is moved or deleted. Automatic separation on insert and embedded caption import are Studio controls. They do not run when a draft is opened.
 
 For a requested CastLoop mark, use one edit operation such as `{"kind":"watermark","target":"main:clip-1","enabled":true,"x":1,"y":0}`, using the actual main or layer target. X and Y run from 0 to 1 across the safe area. To remove it, set `enabled=false` and omit x and y. The uppermost active picture determines visibility. Source files stay unchanged. Only marked timelines need schemaVersion 2. Before remote review or export, check `watermarkRender` on `read`. If it says `update_worker` or `unavailable`, or the server returns EDIT_WORKER_UPDATE, keep the mark and use the updated Studio editor to export. Never remove a mark to get past a worker limit. Older clients can still work with unmarked timelines.
 
@@ -327,7 +327,21 @@ For standalone tasks, readMediaTasks exposes canCancel/canRetryGeneration/nextSt
 
 ## Promotional videos
 
-### Promotion remixes in Studio 3.53 Preview
+### Smart storyboards and remakes
+
+When the current task is a promo, treat a plot supplied without a command as a creative brief for that promo. Keep the same project, conversation and target while reading cast or script references. Do not rewrite the story outline or start interactive story production unless the author changes tasks. Project references can be shared across conversations. Do not infer a brief from another chat.
+
+For a completed promo, use the saved project lookup below first. Read the active version, pending draft and, when available, `project.plan.generation.brief`, casts, duration and language. Prefer the author's latest correction. If the original brief is missing or ambiguous, ask for it. A completed master can be the source for a new draft. Keep the original and do not discard a pending proposal without approval.
+
+If the live schema supports it, use `planPromoVideo` with `operation=smartStoryboard`, `storyId` and `language` set to the intended dialogue language. Follow the saved project language when no other language is requested. Do not infer it from the editor locale. Within `evidence`, send the relevant script as `story`, ordered project `casts` with name and imageUrl, `duration` (-1, 15 or 30), and the author's brief as `creatorIdea`. Supply `priorDraft` only for an intentional revision of a usable board. Omit top-level images. This call can incur text charges and returns a proposal. It does not write the browser's creation card.
+
+Check that the plan contains actual shot actions, reflects the brief and uses the requested dialogue language. Stop on a refusal, empty headings, truncated output or a planning error. Never reuse a failed answer as a board or submit it for rendering. An interrupted request alone does not prove whether it was charged. Check available receipts before retrying.
+
+For a saved remake, use the reviewed board with the project actions below. Preserve locked lines and use only fields listed by the live tool. Re-read the pending board and parent version. Review the new quote separately, including the maximum for a range. A previous render approval never covers a new version. For a standalone smart render, keep the approved cast order and language.
+
+For localized copies, verify the actual spoken language of the selected master before setting `sourceLanguage`. If uncertain or inconsistent with project settings, ask the author to confirm. A matching target language can preserve the original audio. Review the exact source version, target markets and dubbing charges before submission.
+
+### Promotion remixes in Studio 3.53.0
 
 Use the live project actions only when `planPromoVideo` reports `capabilities.remix` and the host exposes those actions. Use `operation=project` on both promotion tools. Put `storyId` at the top level and the action, `promoProjectId`, revision and other action fields inside `project`. Inspect existing projects first. Start a deliberately new remix with a fresh project ID and `expectedRevision=0`. For later changes, set `expectedRevision` from the latest `project.revision`. The content is identified separately by `project.remix.remixRevisionId`. Match both that ID and the variant ID when comparing versions, since another revision can reuse A, B or C.
 
@@ -350,7 +364,7 @@ A proposal never starts production. For a pending board, request `quote` with ex
 
 Poll `progress` with promoProjectId and operationId. On unknown outcome, check the original receipt. For an expressly approved resubmission use `resume` with the same operationId, current revision, matching quoteId, confirm=true and top-level allowCharge=true. Use `retry_transfer` (stable requestId), `retry_brand` or `retry` (failed timeline, requestId and expectedRevision) with operationId and explicit confirm=true only when that step failed. Re-read the project and resulting version. A revision conflict or changed quote requires another review. Never silently switch to a new request ID or bill a replacement generation.
 
-When planPromoVideo appears in the connected tool list, use it for a promotion request about a saved, editable story. Send the story ID, language, operation and the relevant evidence. For a free starting board, choose templateBoard with template (choice, character or twist), name and duration (15 or 30 seconds). For a recast, send timestamped reference frames and available transcript to referenceAnalysis, then pass its findings and the selected lead to storyboard. For highlights, pass verified source candidates and their requested order to fitTimeline. Model-assisted stages incur usage charges.
+When planPromoVideo appears in the connected tool list, use it for a promotion request about a saved, editable story. Send the story ID, language, operation and the relevant evidence. For a free starting board, choose templateBoard with template (choice, character or twist), name and duration (15 or 30 seconds). For a recast, send timestamped reference frames and available transcript to referenceAnalysis, then pass its findings and the selected lead to storyboard. For highlights, pass verified source candidates and their requested order to fitTimeline. Model-assisted stages can incur usage charges. For smart storyboards on Studio 3.53.0, the planning fee is recorded after the board passes validation. Chat and other operations are billed separately.
 
 Show the returned storyboard or edit list to the author. Stop at the plan unless they approve the render settings and cost. If `renderPromoVideo` is unavailable, keep the plan and explain which step needs Studio. Use the standalone generation workflow only for a separately requested canvas asset. Never submit the same render through both workflows.
 

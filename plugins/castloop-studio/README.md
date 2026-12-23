@@ -1,8 +1,10 @@
 # CastLoop Studio
 
+在宣发任务中，直接提供剧情可用于起草分镜。重做已保存的视频时先核对原始创意、角色顺序和对白语言，保留原片，审阅新版分镜后再确认费用。更新插件后重新连接，若工具列表未显示新操作，请刷新工具目录。
+
 可从已保存的宣发工程选择视频，进行多轨剪辑、分离音频和局部审片。导出与应用分别确认，首次应用保留原视频。以连接后公布的工具和操作为准。
 
-正式插件 **1.4.0** 配套 Studio **3.52.1**。Codex 使用预注册公开客户端，Claude／Claude Code 使用同仓库的 Claude 插件，ChatGPT 使用账号可见的 Studio 插件或既有连接器。正式 Logto 已开放 DCR，普通用户无需创建 OAuth 应用。已有只读授权的用户需要重新授权才能写入。必要时移除旧连接后重新添加。
+正式插件 **1.5.0** 配套 Studio **3.53.0**。Codex 使用预注册公开客户端，Claude／Claude Code 使用同仓库的 Claude 插件，ChatGPT 使用账号可见的 Studio 插件或既有连接器。正式 Logto 已开放 DCR，普通用户无需创建 OAuth 应用。已有只读授权的用户需要重新授权才能写入。必要时移除旧连接后重新添加。
 
 本目录提供 Codex 插件。Claude 聊天、Cowork 与 Claude Code 使用独立的 [Claude 正式包](../../claude/castloop-studio/README.md)；ChatGPT 通过连接器接入。安装与授权见[客户端指南](../../docs/agent-clients.md)。下方 Client ID 仅用于现有 Codex 接入。
 
